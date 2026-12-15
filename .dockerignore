@@ -1,0 +1,10 @@
+*
+!app/
+!app/**
+!knowledge/
+!knowledge/**
+!telemetry/
+!telemetry/**
+!requirements*.txt
+**/__pycache__
+**/*.pyc

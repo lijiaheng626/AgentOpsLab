@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agentops
+      POSTGRES_USER: agentops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentops_dev_pass}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentops -d agentops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      AGENTOPS_ENV: ${AGENTOPS_ENV:-development}
+      AGENTOPS_DB_BACKEND: postgres
+      AGENTOPS_DATABASE_URL: postgresql://agentops:${POSTGRES_PASSWORD:-agentops_dev_pass}@postgres:5432/agentops
+      AGENTOPS_QUEUE_BACKEND: redis
+      AGENTOPS_REDIS_URL: redis://redis:6379/0
+      AGENTOPS_EMBEDDED_WORKER: "false"
+      AGENTOPS_JWT_SECRET: ${AGENTOPS_JWT_SECRET:-dev-compose-jwt-secret-change-me-32bytes}
+      AGENTOPS_LLM_PROVIDER: ${AGENTOPS_LLM_PROVIDER:-rules}
+      AGENTOPS_LLM_MODEL: ${AGENTOPS_LLM_MODEL:-deepseek-chat}
+      AGENTOPS_LLM_API_KEY: ${AGENTOPS_LLM_API_KEY:-}
+      AGENTOPS_LLM_BASE_URL: ${AGENTOPS_LLM_BASE_URL:-https://api.deepseek.com/v1}
+    volumes:
+      - artifacts_data:/var/lib/agentops/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: .
+    healthcheck:
+      disable: true
+    command: ["python", "-m", "app.worker"]
+    environment:
+      AGENTOPS_ENV: ${AGENTOPS_ENV:-development}
+      AGENTOPS_DB_BACKEND: postgres
+      AGENTOPS_DATABASE_URL: postgresql://agentops:${POSTGRES_PASSWORD:-agentops_dev_pass}@postgres:5432/agentops
+      AGENTOPS_QUEUE_BACKEND: redis
+      AGENTOPS_REDIS_URL: redis://redis:6379/0
+      AGENTOPS_JWT_SECRET: ${AGENTOPS_JWT_SECRET:-dev-compose-jwt-secret-change-me-32bytes}
+      AGENTOPS_LLM_PROVIDER: ${AGENTOPS_LLM_PROVIDER:-rules}
+      AGENTOPS_LLM_MODEL: ${AGENTOPS_LLM_MODEL:-deepseek-chat}
+      AGENTOPS_LLM_API_KEY: ${AGENTOPS_LLM_API_KEY:-}
+      AGENTOPS_LLM_BASE_URL: ${AGENTOPS_LLM_BASE_URL:-https://api.deepseek.com/v1}
+      AGENTOPS_WORKER_CONCURRENCY: 4
+    volumes:
+      - artifacts_data:/var/lib/agentops/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  redis_data:
+  artifacts_data:
