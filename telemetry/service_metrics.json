@@ -1,0 +1,43 @@
+[
+  {
+    "id": "metric-order-01",
+    "service": "order-service",
+    "window": "last_15m",
+    "p99_latency_ms": 4650,
+    "error_rate_pct": 18.4,
+    "cpu_pct": 74.0,
+    "memory_pct": 63.5,
+    "db_pool_active": 50,
+    "db_pool_max": 50
+  },
+  {
+    "id": "metric-auth-01",
+    "service": "auth-gateway",
+    "window": "last_15m",
+    "p99_latency_ms": 85,
+    "error_rate_pct": 12.1,
+    "http_401_rate_pct": 9.8,
+    "http_429_rate_pct": 2.3,
+    "cpu_pct": 38.2,
+    "memory_pct": 44.0
+  },
+  {
+    "id": "metric-pay-01",
+    "service": "payment-worker",
+    "window": "last_15m",
+    "p99_latency_ms": 9200,
+    "error_rate_pct": 42.0,
+    "cpu_pct": 89.1,
+    "memory_pct": 99.4,
+    "oom_restarts": 3
+  },
+  {
+    "id": "metric-redis-01",
+    "service": "redis-cache",
+    "window": "last_15m",
+    "p99_latency_ms": 510,
+    "error_rate_pct": 6.5,
+    "cache_hit_rate_pct": 61.2,
+    "connected_clients": 412
+  }
+]

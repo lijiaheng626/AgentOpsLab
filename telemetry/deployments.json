@@ -1,0 +1,26 @@
+[
+  {
+    "id": "deploy-20261128-03",
+    "service": "payment-worker",
+    "version": "v2.14.3",
+    "deployed_at": "2026-11-28T14:35:00Z",
+    "author": "ci-bot",
+    "summary": "Updated settlement endpoint port from 8081 to 8080 and enabled batch prefetch cache"
+  },
+  {
+    "id": "deploy-20261128-02",
+    "service": "order-service",
+    "version": "v4.9.1",
+    "deployed_at": "2026-11-28T14:20:00Z",
+    "author": "ci-bot",
+    "summary": "Added tenant export report query on order_items"
+  },
+  {
+    "id": "deploy-20261128-01",
+    "service": "auth-gateway",
+    "version": "v1.18.0",
+    "deployed_at": "2026-11-28T13:10:00Z",
+    "author": "ci-bot",
+    "summary": "Rotated JWKS signing key kid=2026-11 and tightened rate limit to 600 rpm"
+  }
+]

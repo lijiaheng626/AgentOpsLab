@@ -1,0 +1,7 @@
+{"id":"log-001","ts":"2026-11-28T14:50:11Z","service":"order-service","level":"ERROR","error_code":"DB_POOL_TIMEOUT","message":"Timeout acquiring connection from postgres-primary pool (active=50/50, waiting=34)"}
+{"id":"log-002","ts":"2026-11-28T14:50:18Z","service":"order-service","level":"WARN","error_code":"SLOW_SQL","message":"SELECT * FROM order_items took 4820ms without index filter on tenant_id"}
+{"id":"log-003","ts":"2026-11-28T14:51:02Z","service":"auth-gateway","level":"ERROR","error_code":"HTTP_401","message":"401 token expired for client_id=checkout-web; clock skew +145s detected against jwks issuer"}
+{"id":"log-004","ts":"2026-11-28T14:52:05Z","service":"auth-gateway","level":"WARN","error_code":"HTTP_429","message":"Rate limit triggered for /api/v1/checkout (1200 rpm > threshold 600)"}
+{"id":"log-005","ts":"2026-11-28T14:53:40Z","service":"payment-worker","level":"ERROR","error_code":"CONN_REFUSED","message":"connection refused calling http://10.0.4.19:8080/internal/settle after deploy rev v2.14.3"}
+{"id":"log-006","ts":"2026-11-28T14:54:12Z","service":"payment-worker","level":"CRITICAL","error_code":"OOM_KILLED","message":"Container exited with code 137 (OOMKilled), memory usage hit cgroup limit 2048Mi"}
+{"id":"log-007","ts":"2026-11-28T14:55:01Z","service":"redis-cache","level":"ERROR","error_code":"REDIS_TIMEOUT","message":"Redis command GET session:hot_promo_2026 timed out after 500ms; slowlog shows 1.8MB bigkey payload"}
