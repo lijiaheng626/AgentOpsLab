@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 302" role="img" aria-labelledby="title">
+<title id="title">Order service incident: evidence, approval and verified runbook. Synthetic example.</title>
+<rect width="1060" height="302" rx="17" fill="#0c1d30"/>
+<g font-family="ui-monospace,Menlo,monospace" font-size="14">
+<text x="35" y="40" fill="#70e3cb" letter-spacing="2">INCIDENT / ORDER-SERVICE</text>
+<text x="1022" y="40" text-anchor="end" fill="#a8bcd1">SYNTHETIC TRACE   /   RULES</text>
+<path d="M35 59H1025" stroke="#2c4357"/>
+<g fill="#9cb5cd"><text x="36" y="94">DB POOL</text><text x="210" y="94">WAITING</text><text x="378" y="94">QUERY TIME</text><text x="604" y="94">P99 LATENCY</text><text x="844" y="94">RELEASE</text></g>
+<g font-family="system-ui,sans-serif" font-size="32" font-weight="650" fill="#eff7ff"><text x="35" y="136">50 / 50</text><text x="209" y="136">34</text><text x="376" y="136">4,820 ms</text><text x="603" y="136">4,650 ms</text><text x="843" y="136">v4.9.1</text></g>
+<path d="M46 195H995" stroke="#405a71" stroke-width="2"/>
+<g fill="#63e1c5"><circle cx="46" cy="195" r="6"/><circle cx="246" cy="195" r="6"/><circle cx="673" cy="195" r="6"/><circle cx="875" cy="195" r="6"/></g>
+<circle cx="448" cy="195" r="10" fill="#ffbf67"/><path d="M445 190v10m6-10v10" stroke="#0c1d30" stroke-width="3"/>
+<g font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#edf6ff"><text x="36" y="234">Alert received</text><text x="237" y="234">7 references</text><text x="437" y="234" fill="#ffcb84">Human approval</text><text x="664" y="234">Resume</text><text x="865" y="234">Runbook</text></g>
+<g fill="#9cb5cd" font-size="13"><text x="36" y="261">HTTP 202</text><text x="237" y="261">3 docs + 4 signals</text><text x="437" y="261">no file yet</text><text x="664" y="261">pending batch</text><text x="865" y="261">audit checked</text></g>
+</g></svg>
