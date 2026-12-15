@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AgentOpsLab V3 · AIOps ReAct &amp; Backend Platform</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d19;
+      --panel: #0f172a;
+      --panel-2: #162136;
+      --border: #253451;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: #1e293b; border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .pill.ok { border-color: #065f46; background: #064e3b; color: #6ee7b7; }
+    .pill.warn { border-color: #92400e; background: #78350f; color: #fcd34d; }
+    .pill.err { border-color: #991b1b; background: #7f1d1d; color: #fca5a5; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 18px 60px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab {
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 15px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 15px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%; background: #060b14; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13px;
+    }
+    textarea { min-height: 92px; resize: vertical; font-family: inherit; }
+    button {
+      border: 0; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; background: var(--primary); color: #fff; transition: background .15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); }
+    button.secondary:hover { background: #27364f; }
+    button.success { background: #059669; }
+    button.danger { background: #dc2626; }
+    button.sm { padding: 5px 10px; font-size: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mt { margin-top: 10px; }
+    .item {
+      border-top: 1px solid var(--border); padding: 11px 0; cursor: pointer;
+    }
+    .item:first-child { border-top: 0; padding-top: 2px; }
+    .item.selected { background: rgba(59, 130, 246, 0.08); margin: 0 -10px; padding: 11px 10px; border-radius: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .stream-box {
+      background: #050a12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; max-height: 330px; overflow-y: auto; font-size: 12.5px;
+    }
+    .ev-line { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #1e293b; }
+    .ev-line:last-child { border-bottom: 0; margin-bottom: 0; }
+    .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .report-grid { grid-template-columns: 1fr; } }
+    .subcard { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .cite {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px;
+      background: #1e3a8a; color: #bfdbfe; padding: 1px 6px; border-radius: 5px; margin-left: 4px;
+    }
+    pre {
+      background: #050a12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; overflow: auto; max-height: 360px; font-size: 12px; white-space: pre-wrap; word-break: break-word;
+    }
+    .hidden { display: none !important; }
+    .auth-overlay {
+      max-width: 440px; margin: 56px auto; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>AgentOpsLab V3</h1>
+    <span id="metaBadges" class="row"></span>
+  </div>
+  <div class="row">
+    <a href="/docs" target="_blank" class="pill">OpenAPI /docs</a>
+    <a href="/metrics" target="_blank" class="pill">Prometheus /metrics</a>
+    <span id="userBadge" class="pill hidden"></span>
+    <button id="logoutBtn" class="secondary sm hidden" onclick="logout()">退出登录</button>
+  </div>
+</header>
+
+<div id="authView" class="auth-overlay hidden">
+  <h2 style="margin-top:0">登录 AgentOpsLab</h2>
+  <p class="muted">JWT + RBAC 多租户鉴权。可使用演示账号一键登录，或注册新账号。</p>
+  <div id="demoButtons" class="row mt" style="margin-bottom:14px"></div>
+  <label>用户名</label>
+  <input id="loginUser" value="operator" autocomplete="username">
+  <label class="mt">密码</label>
+  <input id="loginPass" type="password" value="operator123" autocomplete="current-password">
+  <div class="row mt">
+    <button onclick="doLogin()">登录</button>
+    <button class="secondary" onclick="doRegister()">注册只读演示账号</button>
+  </div>
+  <p id="authErr" class="muted" style="color:#f87171"></p>
+</div>
+
+<div id="appView" class="container hidden">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('incidents', this)">故障诊断 (ReAct + SSE)</button>
+    <button class="tab" onclick="switchTab('approvals', this)">审批中心 <span id="pendingCount"></span></button>
+    <button class="tab" onclick="switchTab('knowledge', this)">知识库 &amp; 遥测</button>
+    <button class="tab" onclick="switchTab('metrics', this)">系统指标 &amp; 统计</button>
+  </div>
+
+  <!-- TAB 1: INCIDENTS -->
+  <section id="tab-incidents">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>发起 AIOps 故障诊断</h3>
+          <label>预设典型告警场景</label>
+          <div class="row" style="margin-bottom:10px">
+            <button class="secondary sm" onclick="preset('order-service', 'order-service 接口频繁 timeout，日志出现 postgres 连接池耗尽与慢查询告警，请排查并生成 Runbook。')">DB 连接池</button>
+            <button class="secondary sm" onclick="preset('auth-gateway', 'auth-gateway 出现大量 401 token expired 与 429 限流告警，请定位可能原因。')">401 / 429 鉴权</button>
+            <button class="secondary sm" onclick="preset('payment-worker', 'payment-worker 发布 v2.14.3 后出现 connection refused 与 OOMKilled 重启，请分析并生成恢复建议。')">部署 / OOM</button>
+            <button class="secondary sm" onclick="preset('', 'quantum banana telescope xyzzy')">零证据弃答测试</button>
+          </div>
+          <label>目标服务（可选）</label>
+          <select id="serviceName">
+            <option value="">自动识别 / 全局</option>
+            <option value="order-service">order-service</option>
+            <option value="auth-gateway">auth-gateway</option>
+            <option value="payment-worker">payment-worker</option>
+            <option value="redis-cache">redis-cache</option>
+          </select>
+          <label class="mt">故障现象描述</label>
+          <textarea id="promptInput">order-service 接口频繁 timeout，日志出现 postgres 连接池耗尽与慢查询告警，请排查并生成 Runbook。</textarea>
+          <div class="row mt">
+            <div style="flex:1">
+              <label>执行模式</label>
+              <select id="runMode">
+                <option value="react">ReAct（可写 Runbook / 触发审批）</option>
+                <option value="plan">Plan（只读分析，禁止写副作用）</option>
+              </select>
+            </div>
+            <div style="width:110px">
+              <label>Token 上限</label>
+              <input id="tokenBudget" type="number" value="40000" min="1000" max="120000">
+            </div>
+          </div>
+          <div class="row mt" style="justify-content:space-between">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+              <input id="requireApproval" type="checkbox" checked style="width:auto"> 写操作前人工审批
+            </label>
+            <button onclick="submitIncident()">提交异步诊断</button>
+          </div>
+          <div id="submitNotice" class="muted mt"></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h3 style="margin:0">历史任务</h3>
+            <button class="secondary sm" onclick="refreshAll()">刷新</button>
+          </div>
+          <div id="incidentList" class="mt"><span class="muted">暂无任务</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div id="detailEmpty" class="card">
+          <p class="muted" style="margin:0">提交新故障或从左侧选择一个任务，即可实时观察 ReAct 工具调用、SSE 事件流、证据溯源与结构化报告。</p>
+        </div>
+
+        <div id="detailPane" class="hidden">
+          <div class="card">
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <h2 id="detTitle" style="margin-bottom:4px">Incident</h2>
+                <div id="detMeta" class="muted"></div>
+              </div>
+              <div class="row">
+                <button class="secondary sm" onclick="verifyAudit()">校验审计链</button>
+                <button class="secondary sm" onclick="loadArtifact()">查看 Runbook</button>
+                <button id="cancelBtn" class="danger sm hidden" onclick="cancelIncident()">取消</button>
+                <button id="recoverBtn" class="secondary sm hidden" onclick="recoverIncident()">Clone 恢复</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>实时 SSE 事件流与思考轨迹</h3>
+            <div id="reasonLive" class="muted" style="margin-bottom:8px"></div>
+            <div id="streamLog" class="stream-box"></div>
+          </div>
+
+          <div id="reportCard" class="card hidden">
+            <h3>结构化诊断报告（Verified Facts vs Hypotheses）</h3>
+            <div id="reportSummary" style="margin-bottom:12px"></div>
+            <div class="report-grid">
+              <div class="subcard">
+                <h4 style="margin:0 0 8px;color:#6ee7b7">已观测事实</h4>
+                <div id="obsList"></div>
+              </div>
+              <div class="subcard">
+                <h4 style="margin:0 0 8px;color:#fcd34d">待验证假设</h4>
+                <div id="hypList"></div>
+              </div>
+            </div>
+            <div class="subcard mt">
+              <h4 style="margin:0 0 8px;color:#93c5fd">建议步骤</h4>
+              <div id="stepList"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>收集到的证据溯源（Evidences）</h3>
+            <div id="evidenceList" class="muted">暂无</div>
+          </div>
+
+          <div id="extraCard" class="card hidden">
+            <h3 id="extraTitle">详情</h3>
+            <pre id="extraBody"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: APPROVALS -->
+  <section id="tab-approvals" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">人工审批队列（HITL Gate）</h3>
+        <button class="secondary sm" onclick="loadApprovals()">刷新</button>
+      </div>
+      <div id="approvalList" class="mt"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: KNOWLEDGE -->
+  <section id="tab-knowledge" class="hidden">
+    <div class="report-grid">
+      <div class="card">
+        <h3>版本化知识检索（FTS5/BM25 + RRF）</h3>
+        <div class="row">
+          <input id="kbQuery" placeholder="例如：401 token expired 或 数据库连接池" value="401 token expired">
+          <button onclick="searchKb()">检索</button>
+        </div>
+        <div id="kbStats" class="muted mt"></div>
+        <pre id="kbSearchOut" class="mt">输入关键词测试检索命中与源码行号</pre>
+      </div>
+      <div class="card">
+        <h3>文档列表 &amp; Admin 新增文档</h3>
+        <div id="kbDocs" class="muted"></div>
+        <hr style="border-color:var(--border);margin:14px 0">
+        <label>文件名（仅限 Admin）</label>
+        <input id="kbNewName" placeholder="my_runbook.md">
+        <label class="mt">Markdown 内容（含敏感密钥或注入指令会被拦截）</label>
+        <textarea id="kbNewBody"># 示例排查手册
+## 504 Gateway Timeout
+核对上游服务超时阈值与连接池等待队列。</textarea>
+        <button class="mt" onclick="uploadKb()">保存并重建索引</button>
+        <div id="kbUploadMsg" class="muted mt"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: METRICS -->
+  <section id="tab-metrics" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Prometheus 指标 &amp; 租户统计</h3>
+        <button class="secondary sm" onclick="loadMetrics()">刷新指标</button>
+      </div>
+      <div id="statsSummary" class="row mt"></div>
+      <pre id="promOut" class="mt"></pre>
+    </div>
+  </section>
+</div>
+
+<script>
+let TOKEN = localStorage.getItem('agentops_jwt') || '';
+let USER = null;
+let SELECTED_ID = null;
+let ACTIVE_SSE = null;
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badgeClass = (s) => s === 'completed' ? 'ok' : (s === 'waiting_approval' ? 'warn' : (['failed','budget_exceeded','cancelled'].includes(s) ? 'err' : ''));
+
+async function api(path, opts = {}) {
+  const headers = {'Content-Type': 'application/json', ...(opts.headers || {})};
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  const resp = await fetch(path, {...opts, headers});
+  if (resp.status === 401 && TOKEN) {
+    logout();
+    throw new Error('登录已过期，请重新登录');
+  }
+  const text = await resp.text();
+  if (!resp.ok) {
+    let msg = text;
+    try { msg = JSON.parse(text).error?.message || JSON.parse(text).detail || text; } catch {}
+    throw new Error(msg);
+  }
+  const ct = resp.headers.get('content-type') || '';
+  return ct.includes('application/json') ? JSON.parse(text) : text;
+}
+
+async function init() {
+  try {
+    const h = await api('/health');
+    document.getElementById('metaBadges').innerHTML = `
+      <span class="pill ok">${esc(h.db_backend)} + ${esc(h.queue_backend)}</span>
+      <span class="pill">LLM: ${esc(h.llm_provider)} (${esc(h.llm_model)})</span>
+    `;
+  } catch {}
+  if (TOKEN) {
+    try {
+      USER = await api('/api/v1/auth/me');
+      enterApp();
+      return;
+    } catch { TOKEN = ''; localStorage.removeItem('agentops_jwt'); }
+  }
+  showAuth();
+}
+
+async function showAuth() {
+  document.getElementById('authView').classList.remove('hidden');
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('userBadge').classList.add('hidden');
+  document.getElementById('logoutBtn').classList.add('hidden');
+  try {
+    const res = await fetch('/api/v1/auth/demo-accounts').then(r => r.json());
+    if (res.enabled && res.accounts?.length) {
+      document.getElementById('demoButtons').innerHTML = res.accounts.map(a =>
+        `<button class="secondary sm" onclick="quickLogin('${esc(a.username)}','${esc(a.password)}')">一键登录 ${esc(a.username)} (${esc(a.role)})</button>`
+      ).join('');
+    }
+  } catch {}
+}
+
+async function quickLogin(u, p) {
+  document.getElementById('loginUser').value = u;
+  document.getElementById('loginPass').value = p;
+  await doLogin();
+}
+
+async function doLogin() {
+  const err = document.getElementById('authErr');
+  err.textContent = '';
+  try {
+    const res = await api('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({username: loginUser.value.trim(), password: loginPass.value}),
+    });
+    TOKEN = res.access_token; USER = res.user;
+    localStorage.setItem('agentops_jwt', TOKEN);
+    enterApp();
+  } catch (e) { err.textContent = e.message; }
+}
+
+async function doRegister() {
+  const err = document.getElementById('authErr');
+  err.textContent = '';
+  try {
+    const res = await api('/api/v1/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({username: loginUser.value.trim(), password: loginPass.value, role: 'viewer'}),
+    });
+    TOKEN = res.access_token; USER = res.user;
+    localStorage.setItem('agentops_jwt', TOKEN);
+    enterApp();
+  } catch (e) { err.textContent = e.message; }
+}
+
+function logout() {
+  if (ACTIVE_SSE) { ACTIVE_SSE.close(); ACTIVE_SSE = null; }
+  TOKEN = ''; USER = null; SELECTED_ID = null;
+  localStorage.removeItem('agentops_jwt');
+  showAuth();
+}
+
+function enterApp() {
+  document.getElementById('authView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  const ub = document.getElementById('userBadge');
+  ub.textContent = `${USER.username} · ${USER.role} (tenant:${USER.tenant_id})`;
+  ub.classList.remove('hidden');
+  document.getElementById('logoutBtn').classList.remove('hidden');
+  refreshAll();
+  loadKbMeta();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['incidents','approvals','knowledge','metrics'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  if (name === 'approvals') loadApprovals();
+  if (name === 'knowledge') loadKbMeta();
+  if (name === 'metrics') loadMetrics();
+}
+
+function preset(svc, text) {
+  document.getElementById('serviceName').value = svc;
+  document.getElementById('promptInput').value = text;
+}
+
+async function submitIncident() {
+  const notice = document.getElementById('submitNotice');
+  notice.textContent = '';
+  try {
+    const idem = 'ui-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    const inc = await api('/api/v1/incidents', {
+      method: 'POST',
+      headers: {'Idempotency-Key': idem},
+      body: JSON.stringify({
+        prompt: document.getElementById('promptInput').value,
+        service_name: document.getElementById('serviceName').value || null,
+        mode: document.getElementById('runMode').value,
+        token_budget: Number(document.getElementById('tokenBudget').value),
+        require_approval: document.getElementById('requireApproval').checked,
+      }),
+    });
+    notice.textContent = `已入队：${inc.id} (trace: ${inc.trace_id})`;
+    await refreshAll();
+    selectIncident(inc.id);
+  } catch (e) { notice.textContent = '提交失败: ' + e.message; }
+}
+
+async function refreshAll() {
+  const [incidents, approvals] = await Promise.all([
+    api('/api/v1/incidents?limit=30'),
+    api('/api/v1/approvals?status=pending'),
+  ]);
+  const pc = document.getElementById('pendingCount');
+  pc.textContent = approvals.length ? `(${approvals.length})` : '';
+  const el = document.getElementById('incidentList');
+  el.innerHTML = incidents.length ? incidents.map(i => `
+    <div class="item ${SELECTED_ID === i.id ? 'selected' : ''}" onclick="selectIncident('${esc(i.id)}')">
+      <div class="row" style="justify-content:space-between">
+        <span class="pill ${badgeClass(i.status)}">${esc(i.status)}</span>
+        <span class="muted">${esc(i.mode)} · step ${i.current_step}/${i.max_steps}</span>
+      </div>
+      <div style="margin-top:5px;font-size:13px;font-weight:600">${esc(i.prompt.slice(0, 80))}</div>
+      <div class="muted">${esc(i.service_name || 'auto')} · tokens ${i.tokens_used || 0}/${i.token_budget || 40000}</div>
+    </div>
+  `).join('') : '<span class="muted">暂无任务</span>';
+  if (SELECTED_ID) {
+    await renderIncidentDetail(SELECTED_ID);
+  }
+}
+
+async function selectIncident(id) {
+  SELECTED_ID = id;
+  document.getElementById('detailEmpty').classList.add('hidden');
+  document.getElementById('detailPane').classList.remove('hidden');
+  document.getElementById('extraCard').classList.add('hidden');
+  document.getElementById('streamLog').innerHTML = '';
+  document.getElementById('reasonLive').textContent = '';
+  if (ACTIVE_SSE) { ACTIVE_SSE.close(); ACTIVE_SSE = null; }
+  await renderIncidentDetail(id);
+  connectSse(id);
+}
+
+async function renderIncidentDetail(id) {
+  const [inc, evs] = await Promise.all([
+    api('/api/v1/incidents/' + id),
+    api('/api/v1/incidents/' + id + '/evidences'),
+  ]);
+  document.getElementById('detTitle').textContent = `Incident ${inc.id.slice(0, 8)} · ${inc.service_name || 'auto'}`;
+  document.getElementById('detMeta').innerHTML = `
+    <span class="pill ${badgeClass(inc.status)}">${esc(inc.status)}</span>
+    Trace: <code>${esc(inc.trace_id)}</code> · Tokens: ${inc.tokens_used}/${inc.token_budget}
+    ${inc.recovered_from_id ? ` · 恢复自 <code>${esc(inc.recovered_from_id.slice(0,8))}</code>` : ''}
+  `;
+  const isTerminal = ['completed','failed','cancelled','budget_exceeded'].includes(inc.status);
+  document.getElementById('cancelBtn').classList.toggle('hidden', isTerminal);
+  document.getElementById('recoverBtn').classList.toggle('hidden', !['failed','cancelled','budget_exceeded'].includes(inc.status));
+
+  const rc = document.getElementById('reportCard');
+  if (inc.report) {
+    rc.classList.remove('hidden');
+    const r = inc.report;
+    document.getElementById('reportSummary').innerHTML = `
+      <span class="pill ${r.abstained ? 'warn' : 'ok'}">${r.abstained ? '已弃答 Abstention' : '已基于证据生成'}</span>
+      <span class="pill">${esc(r.severity)}</span>
+      <span style="margin-left:8px">${esc(r.summary)}</span>
+    `;
+    document.getElementById('obsList').innerHTML = (r.verified_observations || []).length
+      ? r.verified_observations.map(o => `<div style="margin-bottom:6px">${esc(o.statement)} ${o.evidence_ids.map(c => `<span class="cite">${esc(c)}</span>`).join('')}</div>`).join('')
+      : '<span class="muted">无</span>';
+    document.getElementById('hypList').innerHTML = (r.unverified_hypotheses || []).length
+      ? r.unverified_hypotheses.map(h => `<div style="margin-bottom:6px">${esc(h.statement)} ${h.evidence_ids.map(c => `<span class="cite">${esc(c)}</span>`).join('')}</div>`).join('')
+      : '<span class="muted">无</span>';
+    document.getElementById('stepList').innerHTML = (r.recommended_steps || []).length
+      ? r.recommended_steps.map((s, idx) => `<div style="margin-bottom:6px">${idx+1}. <span class="pill">${esc(s.risk)}</span> ${esc(s.action)} ${s.citation_ids.map(c => `<span class="cite">${esc(c)}</span>`).join('')}</div>`).join('')
+      : '<span class="muted">无</span>';
+  } else {
+    rc.classList.add('hidden');
+  }
+
+  document.getElementById('evidenceList').innerHTML = evs.length ? evs.map(ev => `
+    <div style="padding:6px 0;border-bottom:1px solid #1e293b">
+      <span class="cite">${esc(ev.id)}</span> <b>${esc(ev.source_type)}</b> (${esc(ev.source_ref)}) — ${esc(ev.summary)}
+    </div>
+  `).join('') : '<span class="muted">暂无工具收集到的证据</span>';
+}
+
+async function connectSse(id) {
+  // Use a header, never a query-string credential. Resume only durable events.
+  const controller = new AbortController();
+  ACTIVE_SSE = {close: () => controller.abort()};
+  const log = document.getElementById('streamLog');
+  const reason = document.getElementById('reasonLive');
+  const terminal = new Set(['task.completed','task.failed','task.cancelled','task.budget_exceeded']);
+  let cursor = 0;
+  while (!controller.signal.aborted) {
+    try {
+      const response = await fetch('/api/v1/incidents/' + encodeURIComponent(id) + '/stream', {
+        headers: {Authorization: 'Bearer ' + TOKEN, 'Last-Event-ID': String(cursor)},
+        signal: controller.signal
+      });
+      if (response.status === 401) { logout(); return; }
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      const reader = response.body.getReader(), decoder = new TextDecoder();
+      let buffer = '';
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, {stream:true});
+        let boundary;
+        while ((boundary = buffer.indexOf('\n\n')) >= 0) {
+          const frame = buffer.slice(0,boundary);
+          buffer = buffer.slice(boundary + 2);
+          const line = frame.split('\n').find(v => v.startsWith('data: '));
+          if (!line || controller.signal.aborted) continue;
+          const ev = JSON.parse(line.slice(6));
+          const type = ev.event_type;
+          if (ev.seq > 0 && ev.seq <= cursor) continue;
+          if (ev.seq > 0) cursor = ev.seq;
+          if (ev.ephemeral) {
+            if (type === 'reasoning.delta') reason.textContent = ev.payload.delta || '';
+            continue;
+          }
+          const div = document.createElement('div');
+          div.className = 'ev-line';
+          div.innerHTML = '<span class="pill">' + esc(type) + '</span> ' + esc(JSON.stringify(ev.payload));
+          log.appendChild(div);
+          log.scrollTop = log.scrollHeight;
+          if (type === 'approval.requested' || terminal.has(type)) await refreshAll();
+          if (terminal.has(type)) { controller.abort(); return; }
+        }
+      }
+      if (controller.signal.aborted) return;
+      const inc = await api('/api/v1/incidents/' + id);
+      if (['completed','failed','cancelled','budget_exceeded'].includes(inc.status)) {
+        await refreshAll(); return;
+      }
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      reason.textContent = '连接中断，正在重新连接…';
+    }
+    await new Promise(resolve => setTimeout(resolve,1500));
+  }
+}
+
+async function verifyAudit() {
+  const res = await api(`/api/v1/incidents/${SELECTED_ID}/audit/verify`);
+  document.getElementById('extraCard').classList.remove('hidden');
+  document.getElementById('extraTitle').textContent = 'SHA-256 审计哈希链校验结果';
+  document.getElementById('extraBody').textContent = JSON.stringify(res, null, 2);
+}
+
+async function loadArtifact() {
+  document.getElementById('extraCard').classList.remove('hidden');
+  document.getElementById('extraTitle').textContent = 'Runbook Markdown 交付物';
+  try {
+    document.getElementById('extraBody').textContent = await api(`/api/v1/incidents/${SELECTED_ID}/artifact`);
+  } catch (e) {
+    document.getElementById('extraBody').textContent = e.message;
+  }
+}
+
+async function cancelIncident() {
+  await api(`/api/v1/incidents/${SELECTED_ID}/cancel`, {method: 'POST'});
+  await refreshAll();
+}
+
+async function recoverIncident() {
+  const cloned = await api(`/api/v1/incidents/${SELECTED_ID}/recover`, {method: 'POST'});
+  await refreshAll();
+  selectIncident(cloned.id);
+}
+
+async function loadApprovals() {
+  const list = await api('/api/v1/approvals');
+  document.getElementById('approvalList').innerHTML = list.length ? list.map(a => `
+    <div class="item">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <span class="pill ${badgeClass(a.status === 'approved' ? 'completed' : (a.status === 'pending' ? 'waiting_approval' : 'failed'))}">${esc(a.status)}</span>
+          <b style="margin-left:6px">${esc(a.tool_name)}</b>
+          <span class="muted" style="margin-left:8px">incident: ${esc(a.incident_id)}</span>
+        </div>
+        ${a.status === 'pending' ? `
+          <div class="row">
+            <button class="success sm" onclick="decide('${esc(a.id)}','approved','once')">批准一次</button>
+            <button class="secondary sm" onclick="decide('${esc(a.id)}','approved','incident')">本任务记住规则</button>
+            <button class="danger sm" onclick="decide('${esc(a.id)}','rejected','once')">拒绝</button>
+          </div>
+        ` : `<span class="muted">决定人: ${esc(a.decided_by || '-')} (${esc(a.reason || '-')})</span>`}
+      </div>
+      <pre class="mt" style="max-height:130px">${esc(JSON.stringify(a.arguments, null, 2))}</pre>
+    </div>
+  `).join('') : '<span class="muted">暂无审批单</span>';
+}
+
+async function decide(id, decision, remember_scope) {
+  try {
+    await api(`/api/v1/approvals/${id}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({decision, reason: 'Console decision', remember_scope}),
+    });
+    await loadApprovals();
+    await refreshAll();
+  } catch (e) { alert(e.message); }
+}
+
+async function loadKbMeta() {
+  const [st, docs, tel] = await Promise.all([
+    api('/api/v1/knowledge'),
+    api('/api/v1/knowledge/documents'),
+    api('/api/v1/telemetry/summary'),
+  ]);
+  document.getElementById('kbStats').textContent = `版本: ${st.version.slice(0, 16)}... · 文档: ${st.documents} · 分块: ${st.chunks} · 遥测日志: ${tel.log_count} 条`;
+  document.getElementById('kbDocs').innerHTML = docs.map(d =>
+    `<div>📄 <b>${esc(d.source)}</b> (${d.chunk_count} chunks, L${d.first_line}-L${d.last_line})</div>`
+  ).join('');
+}
+
+async function searchKb() {
+  const q = encodeURIComponent(document.getElementById('kbQuery').value);
+  const res = await api(`/api/v1/knowledge/search?q=${q}&limit=3`);
+  document.getElementById('kbSearchOut').textContent = JSON.stringify(res, null, 2);
+}
+
+async function uploadKb() {
+  const msg = document.getElementById('kbUploadMsg');
+  msg.textContent = '';
+  try {
+    const res = await api('/api/v1/knowledge/documents', {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: document.getElementById('kbNewName').value.trim(),
+        content: document.getElementById('kbNewBody').value,
+      }),
+    });
+    msg.textContent = '已保存并重建版本索引：' + res.version.slice(0, 16);
+    await loadKbMeta();
+  } catch (e) { msg.textContent = '操作失败: ' + e.message; }
+}
+
+async function loadMetrics() {
+  const [st, prom] = await Promise.all([
+    api('/api/v1/stats'),
+    fetch('/metrics').then(r => r.text()),
+  ]);
+  document.getElementById('statsSummary').innerHTML = `
+    <span class="pill">待审批: ${st.pending_approvals}</span>
+    ${Object.entries(st.tasks || {}).map(([k,v]) => `<span class="pill">${esc(k)}: ${v}</span>`).join('')}
+  `;
+  document.getElementById('promOut').textContent = prom;
+}
+
+init();
+</script>
+</body>
+</html>
